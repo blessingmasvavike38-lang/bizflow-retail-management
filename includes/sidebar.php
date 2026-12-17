@@ -1,6 +1,6 @@
 <?php
 
-    //Set a default page if none was provided
+    //Set default page 
     if (!isset($currentPage)){
         $currentPage = "dashboard";
     }
@@ -28,7 +28,7 @@
         ],
 
         "withdrawals" => [
-            "label" => "withdrawals",
+            "label" => "Withdrawals",
             "icon" => "↗"
         ],
 
