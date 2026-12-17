@@ -80,9 +80,24 @@
       </nav>
 
       <!-- Sidebar footer -->
-       <div class="sidebar-footer">
-        <strong>Shop Owner</strong>
-        <p>BizFlow Account</p>
-       </div>
+    <div class="sidebar-footer">
+
+        <strong>
+            <?php echo htmlspecialchars($_SESSION["full_name"]); ?>
+        </strong>
+
+        <p>
+            <?php echo htmlspecialchars($_SESSION["shop_name"]); ?>
+        </p>
+
+        <p>
+            <?php echo htmlspecialchars($_SESSION["currency"]); ?>
+        </p>
+
+        <a href="auth/logout.php" class="nav-link">
+            Logout
+        </a>
+
+    </div>
 
 </aside>

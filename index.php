@@ -1,5 +1,8 @@
 <?php
     
+    // 1. Check whether the user is logged in
+    require_once __DIR__ . "/includes/require_login.php";
+
     // Availaible Application Pages
     $pages = [
         "dashboard" => "Dashboard",
