@@ -39,7 +39,7 @@
 
         "settings" => [
             "label" => "Settings",
-            "icon" => "⊙"
+            "icon" => "⚙"
         ]
     ];
 ?>
