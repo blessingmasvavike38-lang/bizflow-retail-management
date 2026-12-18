@@ -330,3 +330,82 @@ body {
         font-size: 21px;
     }
 }
+
+/* Inventory Page */
+.page-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.page-heading h2 {
+    margin-bottom: 5px;
+}
+
+.page-heading p {
+    color: #64748b;
+}
+
+.table-container {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 700px;
+}
+
+.data-table th,
+.data-table td {
+    padding: 14px 16px;
+    text-align: left;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.data-table th {
+    background: #f8fafc;
+    color: #475569;
+    font-size: 13px;
+}
+
+.data-table td {
+    font-size: 14px;
+}
+
+.stock-low,
+.stock-good {
+    display: inline-block;
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.stock-low {
+    background: #fee2e2;
+    color: #b91c1c;
+}
+
+.stock-good {
+    background: #dcfce7;
+    color: #15803d;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 45px 20px;
+    color: #64748b;
+}
+
+.empty-state h3 {
+    color: #172b4d;
+    margin-bottom: 10px;
+}
+
+.table-container {
+    padding-bottom: 5px;
+}
