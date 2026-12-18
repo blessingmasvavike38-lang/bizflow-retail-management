@@ -131,28 +131,19 @@
 
                 <?php else: ?>
 
-                    <div class="page-heading">
-                        <h1><?php echo htmlspecialchars($pageTitle); ?></h1>
+                    <?php
 
-                        <p>
-                            Welcome to the
-                            <?php echo htmlspecialchars($pageTitle); ?>
-                            section.
-                        </p>
-                    </div>
+                        $pageFile = __DIR__ . "/pages/" . $currentPage . ".php";
 
-                    <div class="content-panel">
+                        if (file_exists($pageFile)) {
+                            include $pageFile;
+                        } else {
+                            echo "<div class='content-panel'>";
+                            echo "<p class='empty-message'>This page is not available yet.</p>";
+                            echo "</div>";
+                        }
 
-                        <h3 class="panel-heading">
-                            <?php echo htmlspecialchars($pageTitle); ?>
-                        </h3>
-
-                        <p class="empty-message">
-                            This section is under development.
-                            We will implement it in the next stages.
-                        </p>
-
-                    </div>
+                    ?>
 
                 <?php endif; ?>
 

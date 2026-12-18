@@ -1,175 +1,535 @@
-<?php 
 
-    // Connect to datbase
+<?php
+
     require_once __DIR__ . "/../config/database.php";
 
     // Get the logged-in shop ID
     $shopId = $_SESSION["shop_id"];
 
     // Fetch products belonging to this shop
-    $sql = "SELECT
-                product_id,
-                product_name,
-                category,
-                cost_price,
-                selling_price,
-                quantity,
-                low_stock_level
-            FROM products
-            WHERE shop_id = :shop_id
-            ORDER BY product_name ASC";
+$sql = "SELECT
+            product_id,
+            product_name,
+            category,
+            description,
+            cost_price,
+            selling_price,
+            quantity,
+            low_stock_level
+        FROM products
+        WHERE shop_id = :shop_id
+        ORDER BY product_name ASC";
 
     $stmt = $pdo->prepare($sql);
-
-    $stmt->execute([
-        "shop_id" => $shopId
-    ]);
+    $stmt->execute(["shop_id" => $shopId]);
 
     $products = $stmt->fetchAll();
 
-    // Calculate total products and low-stock products
+    // Calculate inventory statistics
     $totalProducts = count($products);
-
     $lowStockCount = 0;
+    $outOfStockCount = 0;
+    $inventoryValue = 0;
 
     foreach ($products as $product) {
-        if ($product["quantity"] <= $product["low_stock_level"]) {
+
+        if ($product["quantity"] == 0) {
+            $outOfStockCount++;
+        } elseif ($product["quantity"] <= $product["low_stock_level"]) {
             $lowStockCount++;
         }
+
+        $inventoryValue +=
+            (float)$product["cost_price"] *
+            (int)$product["quantity"];
     }
 
-?>
+    // Currency selected by the shop
+    $currency = $_SESSION["currency"] ?? "USD";
 
-<div class="page-content">
+    ?>
 
     <div class="page-heading">
+
         <div>
             <h2>Inventory Management</h2>
             <p>Manage your shop products and stock levels.</p>
         </div>
 
-        <button class="btn btn-primary" type="button">
+        <a href="#add-product-form" class="btn btn-primary">
             + Add Product
+        </a>
+
+    </div>
+
+
+
+<!-- Feedback messages -->
+
+<?php if (isset($_GET["status"])): ?>
+
+    <?php if ($_GET["status"] === "added"): ?>
+
+        <div class="success-message">
+            Product successfully added to your inventory.
+        </div>
+
+    <?php elseif ($_GET["status"] === "updated"): ?>
+
+        <div class="success-message">
+            Product details successfully updated.
+        </div>
+
+    <?php elseif ($_GET["status"] === "deleted"): ?>
+
+        <div class="success-message">
+            Product successfully deleted.
+        </div>
+
+    <?php elseif ($_GET["status"] === "has_sales"): ?>
+
+        <div class="error-message">
+            This product cannot be deleted because it has existing sales records.
+        </div>
+
+    <?php elseif ($_GET["status"] === "not_found"): ?>
+
+        <div class="error-message">
+            Product not found or you do not have permission to delete it.
+        </div>
+
+    <?php elseif ($_GET["status"] === "invalid"): ?>
+
+        <div class="error-message">
+            Invalid product information. Please try again.
+        </div>
+
+    <?php elseif ($_GET["status"] === "error"): ?>
+
+        <div class="error-message">
+            Something went wrong while processing your request.
+        </div>
+
+    <?php endif; ?>
+
+<?php endif; ?>
+
+
+
+<!-- Inventory summary -->
+
+<div class="summary-grid">
+
+    <div class="summary-card">
+        <p>Total Products</p>
+        <h2><?php echo $totalProducts; ?></h2>
+    </div>
+
+    <div class="summary-card">
+        <p>Low Stock Products</p>
+        <h2><?php echo $lowStockCount; ?></h2>
+    </div>
+
+    <div class="summary-card">
+        <p>Out of Stock</p>
+        <h2><?php echo $outOfStockCount; ?></h2>
+    </div>
+
+    <div class="summary-card">
+        <p>Inventory Cost Value</p>
+        <h2>
+            <?php echo htmlspecialchars($currency); ?>
+            <?php echo number_format($inventoryValue, 2); ?>
+        </h2>
+    </div>
+
+</div>
+
+
+<!-- Add product form -->
+
+<div class="panel" id="add-product-form">
+
+    <div class="panel-header">
+        <h3>Add New Product</h3>
+    </div>
+
+    <form action="actions/add_product.php" method="POST"
+          class="product-form">
+
+        <input
+            type="hidden"
+            name="csrf_token"
+            value="<?php echo htmlspecialchars(generateCsrfToken()); ?>"
+        >
+
+        <div class="form-grid">
+
+            <div class="form-group">
+
+                <label for="product_name">Product Name</label>
+
+                <input
+                    type="text"
+                    id="product_name"
+                    name="product_name"
+                    placeholder="e.g. Samsung Television"
+                    maxlength="150"
+                    required
+                >
+
+            </div>
+
+
+            <div class="form-group">
+
+                <label for="category">Category</label>
+
+                <select id="category" name="category" required>
+
+                    <option value="">Select category</option>
+                    <option value="Electronics">Electronics</option>
+                    <option value="Shoes">Shoes</option>
+                    <option value="Clothing">Clothing</option>
+                    <option value="Groceries">Groceries</option>
+                    <option value="Household">Household</option>
+                    <option value="Other">Other</option>
+
+                </select>
+
+            </div>
+
+
+            <div class="form-group">
+
+                <label for="cost_price">Cost Price</label>
+
+                <input
+                    type="number"
+                    id="cost_price"
+                    name="cost_price"
+                    min="0"
+                    step="0.01"
+                    placeholder="0.00"
+                    required
+                >
+
+            </div>
+
+
+            <div class="form-group">
+
+                <label for="selling_price">Selling Price</label>
+
+                <input
+                    type="number"
+                    id="selling_price"
+                    name="selling_price"
+                    min="0.01"
+                    step="0.01"
+                    placeholder="0.00"
+                    required
+                >
+
+            </div>
+
+
+            <div class="form-group">
+
+                <label for="quantity">Quantity</label>
+
+                <input
+                    type="number"
+                    id="quantity"
+                    name="quantity"
+                    min="0"
+                    step="1"
+                    value="0"
+                    required
+                >
+
+            </div>
+
+
+            <div class="form-group">
+
+                <label for="low_stock_level">Low Stock Alert Level</label>
+
+                <input
+                    type="number"
+                    id="low_stock_level"
+                    name="low_stock_level"
+                    min="0"
+                    step="1"
+                    value="5"
+                    required
+                >
+
+            </div>
+
+        </div>
+
+
+        <div class="form-group">
+
+            <label for="description">Product Description (Optional)</label>
+
+            <textarea
+                id="description"
+                name="description"
+                rows="3"
+                placeholder="Enter additional product information..."
+            ></textarea>
+
+        </div>
+
+
+        <button type="submit" class="btn btn-primary">
+            Save Product
         </button>
+
+    </form>
+
+</div>
+
+
+<!-- Products table -->
+
+<div class="panel">
+
+    <div class="panel-header">
+        <h3>All Products</h3>
     </div>
 
-    <!-- Inventory summary -->
-    <div class="summary-grid">
+    <?php if (empty($products)): ?>
 
-        <div class="summary-card">
-            <p>Total Products</p>
-            <h2><?php echo $totalProducts; ?></h2>
+        <div class="empty-state">
+
+            <h3>No products yet</h3>
+            <p>Your inventory is currently empty.</p>
+            <p>Add your first product to get started.</p>
+
         </div>
 
-        <div class="summary-card">
-            <p>Low Stock Products</p>
-            <h2><?php echo $lowStockCount; ?></h2>
-        </div>
+    <?php else: ?>
 
-    </div>
+        <div class="table-container">
 
-    <!-- Products table -->
-     <div class="panel">
+            <table class="data-table">
 
-        <div class="panel-header">
-            <h3>All Products</h3>
-        </div>
+                <thead>
 
-        <?php if (empty($products)): ?>
+                    <tr>
+                        <th>Product</th>
+                        <th>Category</th>
+                        <th>Cost Price</th>
+                        <th>Selling Price</th>
+                        <th>Quantity</th>
+                        <th>Stock Status</th>
+                        <th>Actions</th>
+                    </tr>
 
-            <div class="empty-state">
-                <h3>No products yet</h3>
-                <p>Your inventory is currently empty.</p>
-                <p>Add your first product to get started.</p>
-            </div>
-        
-        <?php else: ?>
-            
-            <div class="table-container">
+                </thead>
 
-                <table class="data-table">
+                <tbody>
 
-                    <thead>
+                    <?php foreach ($products as $product): ?>
+
+                        <?php
+
+                        $quantity = (int)$product["quantity"];
+                        $lowLevel = (int)$product["low_stock_level"];
+
+                        ?>
+
                         <tr>
-                            <th>Product</th>
-                            <th>Category</th>
-                            <th>Cost Price</th>
-                            <th>Selling Price</th>
-                            <th>Quantity</th>
-                            <th>Stock Status</th>
+
+                            <td>
+                                <?php echo htmlspecialchars($product["product_name"]); ?>
+                            </td>
+
+                            <td>
+                                <?php echo htmlspecialchars($product["category"]); ?>
+                            </td>
+
+                            <td>
+                                <?php echo htmlspecialchars($currency); ?>
+                                <?php echo number_format((float)$product["cost_price"], 2); ?>
+                            </td>
+
+                            <td>
+                                <?php echo htmlspecialchars($currency); ?>
+                                <?php echo number_format((float)$product["selling_price"], 2); ?>
+                            </td>
+
+                            <td>
+                                <?php echo $quantity; ?>
+                            </td>
+
+
+                            <td>
+
+                                <?php if ($quantity == 0): ?>
+
+                                    <span class="stock-low">Out of Stock</span>
+
+                                <?php elseif ($quantity <= $lowLevel): ?>
+
+                                    <span class="stock-low">Low Stock</span>
+
+                                <?php else: ?>
+
+                                    <span class="stock-good">In Stock</span>
+
+                                <?php endif; ?>
+
+                            </td>
+
+                            <td>
+
+                                <details class="edit-product">
+
+                                    <summary class="btn btn-primary">
+                                        Edit
+                                    </summary>
+
+                                    <form action="actions/update_product.php" method="POST"
+                                        class="edit-product-form">
+
+                                        <input
+                                            type="hidden"
+                                            name="csrf_token"
+                                            value="<?php echo htmlspecialchars(generateCsrfToken()); ?>"
+                                        >
+
+                                        <input
+                                            type="hidden"
+                                            name="product_id"
+                                            value="<?php echo (int)$product["product_id"]; ?>"
+                                        >
+
+                                        <div class="form-group">
+                                            <label>Product Name</label>
+                                            <input
+                                                type="text"
+                                                name="product_name"
+                                                maxlength="150"
+                                                value="<?php echo htmlspecialchars($product["product_name"]); ?>"
+                                                required
+                                            >
+                                        </div>
+
+                                        <div class="form-group">
+                                            <label>Category</label>
+                                            <input
+                                                type="text"
+                                                name="category"
+                                                maxlength="100"
+                                                value="<?php echo htmlspecialchars($product["category"]); ?>"
+                                                required
+                                            >
+                                        </div>
+
+                                        <div class="form-group">
+                                            <label>Cost Price</label>
+                                            <input
+                                                type="number"
+                                                name="cost_price"
+                                                min="0"
+                                                step="0.01"
+                                                value="<?php echo htmlspecialchars($product["cost_price"]); ?>"
+                                                required
+                                            >
+                                        </div>
+
+                                        <div class="form-group">
+                                            <label>Selling Price</label>
+                                            <input
+                                                type="number"
+                                                name="selling_price"
+                                                min="0.01"
+                                                step="0.01"
+                                                value="<?php echo htmlspecialchars($product["selling_price"]); ?>"
+                                                required
+                                            >
+                                        </div>
+
+                                        <div class="form-group">
+                                            <label>Quantity</label>
+                                            <input
+                                                type="number"
+                                                name="quantity"
+                                                min="0"
+                                                step="1"
+                                                value="<?php echo (int)$product["quantity"]; ?>"
+                                                required
+                                            >
+                                        </div>
+
+                                        <div class="form-group">
+                                            <label>Low Stock Alert Level</label>
+                                            <input
+                                                type="number"
+                                                name="low_stock_level"
+                                                min="0"
+                                                step="1"
+                                                value="<?php echo (int)$product["low_stock_level"]; ?>"
+                                                required
+                                            >
+                                        </div>
+
+                                        <div class="form-group">
+                                            <label>Description</label>
+                                            <textarea name="description" rows="3"><?php
+                                                echo htmlspecialchars($product["description"] ?? "");
+                                            ?></textarea>
+                                        </div>
+
+                                        <button type="submit" class="btn btn-primary">
+                                            Save Changes
+                                        </button>
+
+                                    </form>
+
+                                </details>
+
+
+                                <form action="actions/delete_product.php" 
+                                      method="POST"
+                                    onsubmit="return confirm('Are you sure you want to delete this product?');">
+
+                                    <input
+                                        type="hidden"
+                                        name="csrf_token"
+                                        value="<?php echo htmlspecialchars(generateCsrfToken()); ?>"
+                                    >
+
+                                    <input
+                                        type="hidden"
+                                        name="product_id"
+                                        value="<?php echo (int)$product["product_id"]; ?>"
+                                    >
+
+                                    <button type="submit" class="btn btn-danger">
+                                        Delete
+                                    </button>
+
+                                </form>
+
+
+                            </td>
+
+
                         </tr>
-                    </thead>
 
-                    <tbody>
+                    <?php endforeach; ?>
 
-                        <?php foreach ($products as $product): ?>
+                </tbody>
 
-                            <?php 
-                                $isLowStock = 
-                                    $product["quantity"] <= 
-                                    $product["low_stock_level"];
-                            ?>
+            </table>
 
-                            <tr>
+        </div>
 
-                                <td>
-                                    <?php echo htmlspecialchars(
-                                        $product["product_name"]
-                                    ); ?>
-                                </td>
-
-                                <td>
-                                    <?php echo htmlspecialchars(
-                                        $product["category"]
-                                    ); ?>
-                                </td>
-
-                                <td>
-                                    <?php echo number_format(
-                                        (float)$product["cost_price"], 2
-                                    ); ?>
-                                </td>
-
-                                <td>
-                                    <?php echo number_format(
-                                        (float)$product["selling_price"], 2
-                                    ); ?>
-                                </td>
-
-                                <td>
-                                    <?php echo (int)$product["quantity"]; ?>
-                                </td>
-
-                                <td>
-
-                                    <?php if ($isLowStock): ?>
-
-                                        <span class="stock-low">
-                                            Low Stock
-                                        </span>
-
-                                    <?php else: ?>
-
-                                        <span class="stock-good">
-                                            In Stock
-                                        </span>
-
-                                    <?php endif; ?>
-
-                                </td>
-
-                            </tr>
-
-                            <?php endforeach; ?>
-
-                    </tbody>
-
-                </table>
-
-            </div>
-
-        <?php endif; ?>
-
-     </div>
+    <?php endif; ?>
 
 </div>
