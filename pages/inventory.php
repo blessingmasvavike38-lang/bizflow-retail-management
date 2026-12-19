@@ -7,23 +7,58 @@
     $shopId = $_SESSION["shop_id"];
 
     // Fetch products belonging to this shop
-$sql = "SELECT
-            product_id,
-            product_name,
-            category,
-            description,
-            cost_price,
-            selling_price,
-            quantity,
-            low_stock_level
-        FROM products
-        WHERE shop_id = :shop_id
-        ORDER BY product_name ASC";
+    $sql = "SELECT
+                product_id,
+                product_name,
+                category,
+                description,
+                cost_price,
+                selling_price,
+                quantity,
+                low_stock_level
+            FROM products
+            WHERE shop_id = :shop_id
+            ORDER BY product_name ASC";
+
+    $shopId = $_SESSION["shop_id"];
+
+    // Get the search term entered by the user
+    $search = trim($_GET["search"] ?? "");
+
+    // Fetch products belonging to this shop
+    $sql = "SELECT
+                product_id,
+                product_name,
+                category,
+                description,
+                cost_price,
+                selling_price,
+                quantity,
+                low_stock_level
+            FROM products
+            WHERE shop_id = :shop_id";
+
+    // Apply product name search when a search term is provided
+    if ($search !== "") {
+        $sql .= " AND product_name LIKE :search";
+    }
+
+    $sql .= " ORDER BY product_name ASC";
 
     $stmt = $pdo->prepare($sql);
-    $stmt->execute(["shop_id" => $shopId]);
+
+    $params = [
+        "shop_id" => $shopId
+    ];
+
+    if ($search !== "") {
+        $params["search"] = "%" . $search . "%";
+    }
+
+    $stmt->execute($params);
 
     $products = $stmt->fetchAll();
+
 
     // Calculate inventory statistics
     $totalProducts = count($products);
@@ -291,6 +326,41 @@ $sql = "SELECT
     </form>
 
 </div>
+
+
+
+    <!-- Product Search -->
+
+    <form action="index.php" method="GET" class="search-form">
+
+        <input
+            type="hidden"
+            name="page"
+            value="inventory"
+        >
+
+        <input
+            type="text"
+            name="search"
+            placeholder="Search products by name..."
+            value="<?php echo htmlspecialchars($search); ?>"
+        >
+
+        <button type="submit" class="btn btn-primary">
+            Search
+        </button>
+
+        <?php if ($search !== ""): ?>
+
+            <a href="index.php?page=inventory" class="btn btn-secondary">
+                Clear
+            </a>
+
+        <?php endif; ?>
+
+    </form>
+
+
 
 
 <!-- Products table -->
