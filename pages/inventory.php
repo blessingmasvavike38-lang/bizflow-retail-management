@@ -368,7 +368,7 @@
 <div class="panel">
 
     <div class="panel-header">
-        <h3>All Products</h3>
+        <h3 id="inventory-results">All Products</h3>
     </div>
 
     <?php if (empty($products)): ?>
