@@ -586,3 +586,28 @@ body {
     text-decoration: none;
     font-size: 13px;
 }
+
+
+/* Close button for edit product form */
+
+.edit-product[open] .close-edit {
+    position: absolute;
+    top: 8px;
+    right: 10px;
+    z-index: 20;
+    width: 30px;
+    height: 30px;
+    border: none;
+    border-radius: 50%;
+    background: #fee2e2;
+    color: #dc2626;
+    font-size: 22px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.edit-product[open] .close-edit:hover {
+    background: #fecaca;
+}

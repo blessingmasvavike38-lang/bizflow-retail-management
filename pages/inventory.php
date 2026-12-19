@@ -331,7 +331,7 @@
 
     <!-- Product Search -->
 
-    <form action="index.php" method="GET" class="search-form">
+    <form action="index.php#products-table" method="GET" class="search-form">
 
         <input
             type="hidden"
@@ -352,8 +352,8 @@
 
         <?php if ($search !== ""): ?>
 
-            <a href="index.php?page=inventory" class="btn btn-secondary">
-                Clear
+            <a href="index.php?page=inventory#products-table" class="btn btn-secondary">
+                 Clear
             </a>
 
         <?php endif; ?>
@@ -365,7 +365,7 @@
 
 <!-- Products table -->
 
-<div class="panel">
+<div class="panel" id="products-table">
 
     <div class="panel-header">
         <h3 id="inventory-results">All Products</h3>
@@ -458,6 +458,15 @@
                             <td>
 
                                 <details class="edit-product">
+
+                                <button
+                                    type="button"
+                                    class="close-edit"
+                                    onclick="this.closest('details').open = false;"
+                                    aria-label="Close edit form"
+                                >
+                                    &times;
+                                </button>
 
                                     <summary class="btn btn-primary">
                                         Edit
