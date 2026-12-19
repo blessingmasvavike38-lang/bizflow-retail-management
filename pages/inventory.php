@@ -6,26 +6,23 @@
     // Get the logged-in shop ID
     $shopId = $_SESSION["shop_id"];
 
-    // Fetch products belonging to this shop
-    $sql = "SELECT
-                product_id,
-                product_name,
-                category,
-                description,
-                cost_price,
-                selling_price,
-                quantity,
-                low_stock_level
-            FROM products
-            WHERE shop_id = :shop_id
-            ORDER BY product_name ASC";
-
-    $shopId = $_SESSION["shop_id"];
-
-    // Get the search term entered by the user
+    // Get search, category and stock filters
     $search = trim($_GET["search"] ?? "");
+    $categoryFilter = trim($_GET["category"] ?? "");
+    $stockFilter = trim($_GET["stock"] ?? "");
 
-    // Fetch products belonging to this shop
+    // Get available categories belonging to this shop
+    $categorySql = "SELECT DISTINCT category
+                    FROM products
+                    WHERE shop_id = :shop_id
+                    ORDER BY category ASC";
+
+    $categoryStmt = $pdo->prepare($categorySql);
+    $categoryStmt->execute(["shop_id" => $shopId]);
+
+    $categories = $categoryStmt->fetchAll(PDO::FETCH_COLUMN);
+
+    // Build products query
     $sql = "SELECT
                 product_id,
                 product_name,
@@ -38,23 +35,41 @@
             FROM products
             WHERE shop_id = :shop_id";
 
-    // Apply product name search when a search term is provided
-    if ($search !== "") {
-        $sql .= " AND product_name LIKE :search";
-    }
-
-    $sql .= " ORDER BY product_name ASC";
-
-    $stmt = $pdo->prepare($sql);
-
     $params = [
         "shop_id" => $shopId
     ];
 
+    // Apply name search
     if ($search !== "") {
+        $sql .= " AND product_name LIKE :search";
         $params["search"] = "%" . $search . "%";
     }
 
+    // Apply category filter
+    if ($categoryFilter !== "" && in_array($categoryFilter, $categories, true)) {
+        $sql .= " AND category = :category";
+        $params["category"] = $categoryFilter;
+    }
+
+    // Apply stock status filter
+    if ($stockFilter === "in_stock") {
+
+        $sql .= " AND quantity > low_stock_level";
+
+    } elseif ($stockFilter === "low_stock") {
+
+        $sql .= " AND quantity > 0 AND quantity <= low_stock_level";
+
+    } elseif ($stockFilter === "out_of_stock") {
+
+        $sql .= " AND quantity = 0";
+
+    }
+
+
+    $sql .= " ORDER BY product_name ASC";
+
+    $stmt = $pdo->prepare($sql);
     $stmt->execute($params);
 
     $products = $stmt->fetchAll();
@@ -82,7 +97,8 @@
     // Currency selected by the shop
     $currency = $_SESSION["currency"] ?? "USD";
 
-    ?>
+?>
+
 
     <div class="page-heading">
 
@@ -96,8 +112,6 @@
         </a>
 
     </div>
-
-
 
 <!-- Feedback messages -->
 
@@ -148,7 +162,6 @@
     <?php endif; ?>
 
 <?php endif; ?>
-
 
 
 <!-- Inventory summary -->
@@ -328,8 +341,7 @@
 </div>
 
 
-
-    <!-- Product Search -->
+<!-- Product Search and Category Filter -->
 
     <form action="index.php#products-table" method="GET" class="search-form">
 
@@ -339,6 +351,7 @@
             value="inventory"
         >
 
+        <!-- Search by product name -->
         <input
             type="text"
             name="search"
@@ -346,20 +359,40 @@
             value="<?php echo htmlspecialchars($search); ?>"
         >
 
+        <!-- Filter by category -->
+        <select name="category">
+
+            <option value="">All Categories</option>
+
+            <?php foreach ($categories as $category): ?>
+
+                <option
+                    value="<?php echo htmlspecialchars($category); ?>"
+                    <?php echo ($categoryFilter === $category) ? "selected" : ""; ?>
+                >
+                    <?php echo htmlspecialchars($category); ?>
+                </option>
+
+            <?php endforeach; ?>
+
+        </select>
+
         <button type="submit" class="btn btn-primary">
             Search
         </button>
 
-        <?php if ($search !== ""): ?>
+        <?php if ($search !== "" || $categoryFilter !== ""): ?>
 
-            <a href="index.php?page=inventory#products-table" class="btn btn-secondary">
-                 Clear
+            <a
+                href="index.php?page=inventory#products-table"
+                class="btn btn-secondary"
+            >
+                Clear
             </a>
 
         <?php endif; ?>
 
     </form>
-
 
 
 
@@ -595,9 +628,7 @@
 
                                 </form>
 
-
                             </td>
-
 
                         </tr>
 
