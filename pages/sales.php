@@ -29,6 +29,22 @@
     // Generate CSRF token
     $csrfToken = generateCsrfToken();
 
+    // Get the latest 20 sales for this shop
+    $salesSql = "SELECT
+                    sale_id,
+                    sale_number,
+                    total_amount,
+                    payment_method,
+                    sale_date
+                FROM sales
+                WHERE shop_id = :shop_id
+                ORDER BY sale_date DESC, sale_id DESC
+                LIMIT 20";
+
+    $salesStmt = $pdo->prepare($salesSql);
+    $salesStmt->execute(["shop_id" => $shopId]);
+
+    $salesHistory = $salesStmt->fetchAll(PDO::FETCH_ASSOC);
 ?>
 
 <div class="page-header">
@@ -65,8 +81,15 @@
     if (isset($messages[$status])):
 ?>
 
-    <div class="alert alert-<?php echo $messages[$status]["type"]; ?>">
-        <?php echo htmlspecialchars($messages[$status]["text"]); ?>
+    <div
+        class="sales-feedback sales-feedback-<?php echo htmlspecialchars($messages[$status]["type"]); ?>"
+        role="alert"
+        id="sales-feedback"
+    >
+        <strong>
+            <?php echo $messages[$status]["type"] === "success" ? "✓ " : "⚠ "; ?>
+            <?php echo htmlspecialchars($messages[$status]["text"]); ?>
+        </strong>
     </div>
 
 <?php endif; ?>
@@ -203,3 +226,84 @@
     </div>
 
 </div>
+
+<!-- SALES HISTORY -->
+<div class="panel sales-history-panel">
+
+    <div class="panel-header">
+        <h3>Recent Sales</h3>
+        <span>Latest 20 transactions</span>
+    </div>
+
+    <?php if (empty($salesHistory)): ?>
+
+        <div class="empty-state">
+            <p>No sales have been recorded yet.</p>
+        </div>
+
+    <?php else: ?>
+
+        <div class="table-responsive">
+
+            <table class="data-table">
+
+                <thead>
+                    <tr>
+                        <th>Sale Number</th>
+                        <th>Date</th>
+                        <th>Amount</th>
+                        <th>Payment Method</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    <?php foreach ($salesHistory as $sale): ?>
+
+                        <tr>
+                            <td>
+                                <?php echo htmlspecialchars($sale["sale_number"]); ?>
+                            </td>
+
+                            <td>
+                                <?php echo date("d M Y, H:i", strtotime($sale["sale_date"])); ?>
+                            </td>
+
+                            <td>
+                                <strong>
+                                    <?php echo htmlspecialchars($currency); ?>
+                                    <?php echo number_format((float)$sale["total_amount"], 2); ?>
+                                </strong>
+                            </td>
+
+                            <td>
+                                <?php
+                                    echo htmlspecialchars(
+                                        str_replace("_", " ", $sale["payment_method"])
+                                    );
+                                ?>
+                            </td>
+
+                            <td>
+                                <a
+                                    href="index.php?page=sales&view=<?php echo (int)$sale["sale_id"]; ?>"
+                                    class="btn btn-secondary btn-sm"
+                                >
+                                    View
+                                </a>
+                            </td>
+                        </tr>
+
+                    <?php endforeach; ?>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    <?php endif; ?>
+
+</div>
+

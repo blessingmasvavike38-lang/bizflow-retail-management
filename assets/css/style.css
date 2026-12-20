@@ -818,3 +818,72 @@ body {
     }
 
 }
+
+/* ==============================
+   SALES NOTIFICATIONS
+================================= */
+
+.sales-feedback {
+    padding: 16px 20px;
+    margin: 20px 0;
+    border-radius: 8px;
+    font-size: 15px;
+    border: 1px solid transparent;
+}
+
+.sales-feedback-success {
+    background: #dcfce7;
+    color: #166534;
+    border-color: #86efac;
+}
+
+.sales-feedback-error {
+    background: #fee2e2;
+    color: #991b1b;
+    border-color: #fca5a5;
+}
+
+/* ==============================
+   SALES HISTORY
+================================= */
+
+.sales-history-panel {
+    margin-top: 25px;
+    padding: 20px;
+}
+
+.sales-history-panel .table-responsive {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.sales-history-panel table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.sales-history-panel th,
+.sales-history-panel td {
+    padding: 14px 12px;
+    text-align: left;
+    border-bottom: 1px solid #e5e7eb;
+    white-space: nowrap;
+}
+
+.sales-history-panel th {
+    color: #6b7280;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.sales-history-panel td {
+    font-size: 14px;
+}
+
+.sales-history-panel td strong {
+    color: #2563eb;
+}
+
+.sales-history-panel .btn {
+    text-decoration: none;
+}
