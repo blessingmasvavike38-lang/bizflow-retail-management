@@ -29,6 +29,63 @@
     // Generate CSRF token
     $csrfToken = generateCsrfToken();
 
+    // Check whether the user is viewing a particular sale
+    $isViewingSale = isset($_GET["view"]);
+
+    $selectedSale = null;
+    $saleItems = [];
+
+    if ($isViewingSale) {
+
+        $viewSaleId = filter_var(
+            $_GET["view"],
+            FILTER_VALIDATE_INT
+        );
+
+        if ($viewSaleId && $viewSaleId > 0) {
+
+            // Get the selected sale belonging to this shop
+            $saleSql = "SELECT
+                            sale_id,
+                            sale_number,
+                            total_amount,
+                            payment_method,
+                            sale_date
+                        FROM sales
+                        WHERE sale_id = :sale_id
+                        AND shop_id = :shop_id";
+
+            $saleStmt = $pdo->prepare($saleSql);
+
+            $saleStmt->execute([
+                "sale_id" => $viewSaleId,
+                "shop_id" => $shopId
+            ]);
+
+            $selectedSale = $saleStmt->fetch(PDO::FETCH_ASSOC);
+
+            // Get products belonging to this sale
+            if ($selectedSale) {
+
+                $itemsSql = "SELECT
+                                product_name,
+                                selling_price,
+                                quantity
+                            FROM sale_items
+                            WHERE sale_id = :sale_id
+                            ORDER BY sale_item_id ASC";
+
+                $itemsStmt = $pdo->prepare($itemsSql);
+
+                $itemsStmt->execute([
+                    "sale_id" => $selectedSale["sale_id"]
+                ]);
+
+                $saleItems = $itemsStmt->fetchAll(PDO::FETCH_ASSOC);
+            }
+        }
+    }
+
     // Get the latest 20 sales for this shop
     $salesSql = "SELECT
                     sale_id,
@@ -93,6 +150,135 @@
     </div>
 
 <?php endif; ?>
+
+
+<?php if ($isViewingSale): ?>
+
+    <?php if ($selectedSale): ?>
+
+        <!-- SELECTED SALE DETAILS -->
+        <div class="panel sale-details-panel">
+
+            <div class="panel-header">
+                <div>
+                    <h3>Sale Details</h3>
+                    <p>
+                        <?php echo htmlspecialchars($selectedSale["sale_number"]); ?>
+                    </p>
+                </div>
+
+                <a href="index.php?page=sales" class="btn btn-secondary">
+                    Back to Sales
+                </a>
+            </div>
+
+            <div class="sale-details-info">
+
+                <div>
+                    <small>Sale Date</small>
+                    <strong>
+                        <?php echo date(
+                            "d M Y, H:i",
+                            strtotime($selectedSale["sale_date"])
+                        ); ?>
+                    </strong>
+                </div>
+
+                <div>
+                    <small>Payment Method</small>
+                    <strong>
+                        <?php echo htmlspecialchars(
+                            str_replace("_", " ", $selectedSale["payment_method"])
+                        ); ?>
+                    </strong>
+                </div>
+
+            </div>
+
+            <h4>Products Sold</h4>
+
+            <div class="table-responsive">
+
+                <table class="data-table">
+
+                    <thead>
+                        <tr>
+                            <th>Product</th>
+                            <th>Quantity</th>
+                            <th>Unit Price</th>
+                            <th>Subtotal</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        <?php foreach ($saleItems as $item): ?>
+
+                            <tr>
+                                <td>
+                                    <?php echo htmlspecialchars($item["product_name"]); ?>
+                                </td>
+
+                                <td>
+                                    <?php echo (int)$item["quantity"]; ?>
+                                </td>
+
+                                <td>
+                                    <?php echo htmlspecialchars($currency); ?>
+                                    <?php echo number_format((float)$item["selling_price"], 2); ?>
+                                </td>
+
+                                <td>
+                                    <?php
+                                        $subtotal = (float)$item["selling_price"]
+                                                  * (int)$item["quantity"];
+                                    ?>
+
+                                    <?php echo htmlspecialchars($currency); ?>
+                                    <?php echo number_format($subtotal, 2); ?>
+                                </td>
+                            </tr>
+
+                        <?php endforeach; ?>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <div class="sale-details-total">
+
+                <span>Total Sale Amount</span>
+
+                <strong>
+                    <?php echo htmlspecialchars($currency); ?>
+                    <?php echo number_format(
+                        (float)$selectedSale["total_amount"],
+                        2
+                    ); ?>
+                </strong>
+
+            </div>
+
+        </div>
+
+    <?php else: ?>
+
+        <div class="panel">
+            <div class="empty-state">
+                <h3>Sale Not Found</h3>
+                <p>This sale does not exist or you do not have permission to view it.</p>
+
+                <a href="index.php?page=sales" class="btn btn-primary">
+                    Back to Sales
+                </a>
+            </div>
+        </div>
+
+    <?php endif; ?>
+
+<?php else: ?>
 
 
 <div class="sales-layout">
@@ -226,6 +412,8 @@
     </div>
 
 </div>
+
+<?php endif; ?>
 
 <!-- SALES HISTORY -->
 <div class="panel sales-history-panel">
