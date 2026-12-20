@@ -745,3 +745,76 @@ body {
         grid-template-columns: 1fr;
     }
 }
+
+
+/* ==============================
+   SALES SHOPPING CART
+================================= */
+
+.sales-cart-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 0;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.cart-item-details {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.cart-item-details strong:first-child {
+    color: #172b4d;
+}
+
+.cart-item-details small {
+    color: #6b7280;
+}
+
+.cart-item-details strong:last-child {
+    color: #2563eb;
+}
+
+.cart-item-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.quantity-btn {
+    width: 30px;
+    height: 30px;
+    border: 1px solid #d1d5db;
+    background: #fff;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.remove-cart-item {
+    border: none;
+    background: transparent;
+    color: #dc2626;
+    cursor: pointer;
+    font-size: 12px;
+}
+
+.complete-sale-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+@media (max-width: 500px) {
+
+    .sales-cart-item {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .cart-item-controls {
+        flex-wrap: wrap;
+    }
+
+}
