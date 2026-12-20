@@ -318,6 +318,66 @@ document.addEventListener("DOMContentLoaded", function () {
 
     });
 
+
+    // ========================================
+    // PROCESS SALE
+    // ========================================
+
+    completeSaleButton.addEventListener("click", function () {
+
+        if (cart.length === 0) {
+            alert("Please add products before completing the sale.");
+            return;
+        }
+
+        const csrfToken = completeSaleButton.dataset.csrfToken;
+
+        // Create a form for secure server submission
+        const form = document.createElement("form");
+
+        form.method = "POST";
+        form.action = "actions/process_sale.php";
+
+        // Add CSRF token
+        const csrfInput = document.createElement("input");
+        csrfInput.type = "hidden";
+        csrfInput.name = "csrf_token";
+        csrfInput.value = csrfToken;
+
+        form.appendChild(csrfInput);
+
+        // Send only product IDs and quantities
+        const cartInput = document.createElement("input");
+        cartInput.type = "hidden";
+        cartInput.name = "cart";
+        cartInput.value = JSON.stringify(
+            cart.map(item => ({
+                product_id: item.id,
+                quantity: item.quantity
+            }))
+        );
+
+        form.appendChild(cartInput);
+
+        // Send payment method
+        const paymentInput = document.createElement("input");
+        paymentInput.type = "hidden";
+        paymentInput.name = "payment_method";
+        paymentInput.value = document.getElementById("sales-payment-method").value;
+
+        form.appendChild(paymentInput);
+
+        // Add form to page and submit
+        document.body.appendChild(form);
+
+        completeSaleButton.disabled = true;
+        completeSaleButton.textContent = "Processing...";
+
+        form.submit();
+
+    });
+
+
     // Initial cart display
     renderCart();
 

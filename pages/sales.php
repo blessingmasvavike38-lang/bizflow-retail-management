@@ -1,6 +1,6 @@
-
 <?php
 
+    require_once __DIR__ . "/../includes/auth.php";
     require_once __DIR__ . "/../config/database.php";
 
     // Get the logged-in shop ID
@@ -26,6 +26,9 @@
     // Get currency
     $currency = $_SESSION["currency"] ?? "USD";
 
+    // Generate CSRF token
+    $csrfToken = generateCsrfToken();
+
 ?>
 
 <div class="page-header">
@@ -34,6 +37,40 @@
         <p>Record sales and manage customer purchases.</p>
     </div>
 </div>
+
+
+<?php
+
+    $status = $_GET["status"] ?? "";
+
+    $messages = [
+        "completed" => [
+            "type" => "success",
+            "text" => "Sale completed successfully."
+        ],
+        "invalid" => [
+            "type" => "error",
+            "text" => "Invalid sale information. Please try again."
+        ],
+        "stock_error" => [
+            "type" => "error",
+            "text" => "One or more products are unavailable or have insufficient stock."
+        ],
+        "error" => [
+            "type" => "error",
+            "text" => "Something went wrong while processing the sale."
+        ]
+    ];
+
+    if (isset($messages[$status])):
+?>
+
+    <div class="alert alert-<?php echo $messages[$status]["type"]; ?>">
+        <?php echo htmlspecialchars($messages[$status]["text"]); ?>
+    </div>
+
+<?php endif; ?>
+
 
 <div class="sales-layout">
 
@@ -155,6 +192,7 @@
                 type="button"
                 class="btn btn-primary complete-sale-btn"
                 id="complete-sale"
+                data-csrf-token="<?php echo htmlspecialchars($csrfToken, ENT_QUOTES); ?>"
                 disabled
             >
                 Complete Sale
