@@ -75,24 +75,49 @@
     $products = $stmt->fetchAll();
 
 
-    // Calculate inventory statistics
-    $totalProducts = count($products);
-    $lowStockCount = 0;
-    $outOfStockCount = 0;
-    $inventoryValue = 0;
 
-    foreach ($products as $product) {
+    // Calculate inventory statistics using ALL products
+    // belonging to the logged-in shop.
 
-        if ($product["quantity"] == 0) {
-            $outOfStockCount++;
-        } elseif ($product["quantity"] <= $product["low_stock_level"]) {
-            $lowStockCount++;
-        }
+    $statsSql = "SELECT
+                    COUNT(*) AS total_products,
 
-        $inventoryValue +=
-            (float)$product["cost_price"] *
-            (int)$product["quantity"];
-    }
+                    COALESCE(SUM(
+                        CASE
+                            WHEN quantity > 0
+                            AND quantity <= low_stock_level
+                            THEN 1 ELSE 0
+                        END
+                    ), 0) AS low_stock_count,
+
+                    COALESCE(SUM(
+                        CASE
+                            WHEN quantity = 0
+                            THEN 1 ELSE 0
+                        END
+                    ), 0) AS out_of_stock_count,
+
+                    COALESCE(SUM(
+                        cost_price * quantity
+                    ), 0) AS inventory_value
+
+                FROM products
+                WHERE shop_id = :shop_id";
+
+    $statsStmt = $pdo->prepare($statsSql);
+
+    $statsStmt->execute([
+        "shop_id" => $shopId
+    ]);
+
+    $stats = $statsStmt->fetch();
+
+    // Store the statistics in variables
+    $totalProducts = (int)$stats["total_products"];
+    $lowStockCount = (int)$stats["low_stock_count"];
+    $outOfStockCount = (int)$stats["out_of_stock_count"];
+    $inventoryValue = (float)$stats["inventory_value"];
+
 
     // Currency selected by the shop
     $currency = $_SESSION["currency"] ?? "USD";
@@ -341,58 +366,72 @@
 </div>
 
 
-<!-- Product Search and Category Filter -->
+<!-- Product Search and Filters -->
 
-    <form action="index.php#products-table" method="GET" class="search-form">
+<form action="index.php" method="GET"
+      class="search-form" id="inventory-filter-form">
 
-        <input
-            type="hidden"
-            name="page"
-            value="inventory"
-        >
+    <input type="hidden" name="page" value="inventory">
 
-        <!-- Search by product name -->
-        <input
-            type="text"
-            name="search"
-            placeholder="Search products by name..."
-            value="<?php echo htmlspecialchars($search); ?>"
-        >
+    <!-- Search by product name -->
+    <input
+        type="text"
+        name="search"
+        id="inventory-search"
+        placeholder="Search products by name..."
+        value="<?php echo htmlspecialchars($search); ?>"
+    >
 
-        <!-- Filter by category -->
-        <select name="category">
+    <!-- Filter by category -->
+    <select name="category" id="inventory-category">
 
-            <option value="">All Categories</option>
+        <option value="">All Categories</option>
 
-            <?php foreach ($categories as $category): ?>
+        <?php foreach ($categories as $category): ?>
 
-                <option
-                    value="<?php echo htmlspecialchars($category); ?>"
-                    <?php echo ($categoryFilter === $category) ? "selected" : ""; ?>
-                >
-                    <?php echo htmlspecialchars($category); ?>
-                </option>
-
-            <?php endforeach; ?>
-
-        </select>
-
-        <button type="submit" class="btn btn-primary">
-            Search
-        </button>
-
-        <?php if ($search !== "" || $categoryFilter !== ""): ?>
-
-            <a
-                href="index.php?page=inventory#products-table"
-                class="btn btn-secondary"
+            <option
+                value="<?php echo htmlspecialchars($category); ?>"
+                <?php echo ($categoryFilter === $category) ? "selected" : ""; ?>
             >
-                Clear
-            </a>
+                <?php echo htmlspecialchars($category); ?>
+            </option>
 
-        <?php endif; ?>
+        <?php endforeach; ?>
 
-    </form>
+    </select>
+
+    <!-- Filter by stock status -->
+    <select name="stock" id="inventory-stock">
+
+        <option value="">All Stock</option>
+
+        <option value="in_stock"
+            <?php echo ($stockFilter === "in_stock") ? "selected" : ""; ?>>
+            In Stock
+        </option>
+
+        <option value="low_stock"
+            <?php echo ($stockFilter === "low_stock") ? "selected" : ""; ?>>
+            Low Stock
+        </option>
+
+        <option value="out_of_stock"
+            <?php echo ($stockFilter === "out_of_stock") ? "selected" : ""; ?>>
+            Out of Stock
+        </option>
+
+    </select>
+
+    <button type="submit" class="btn btn-primary">
+        Search
+    </button>
+
+    <button type="button" class="btn btn-secondary"
+            id="clear-inventory-filters">
+        Clear
+    </button>
+
+</form>
 
 
 
