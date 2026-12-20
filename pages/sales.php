@@ -167,10 +167,35 @@
                     </p>
                 </div>
 
-                <a href="index.php?page=sales" class="btn btn-secondary">
-                    Back to Sales
-                </a>
+                <div class="sale-details-actions no-print">
+
+                    <button
+                        type="button"
+                        class="btn btn-primary"
+                        onclick="window.print()"
+                    >
+                        Print Receipt
+                    </button>
+
+                    <a href="index.php?page=sales" class="btn btn-secondary">
+                        Back to Sales
+                    </a>
+
+                </div>
+
             </div>
+
+
+            <div class="receipt-shop-header">
+
+                <h2>
+                    <?php echo htmlspecialchars($_SESSION["shop_name"] ?? "BizFlow Shop"); ?>
+                </h2>
+
+                <p>Sales Receipt</p>
+
+            </div>
+            
 
             <div class="sale-details-info">
 

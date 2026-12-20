@@ -945,3 +945,94 @@ body {
         grid-template-columns: 1fr;
     }
 }
+
+/* ==============================
+   PRINTABLE SALES RECEIPT
+================================= */
+
+.sale-details-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.receipt-shop-header {
+    text-align: center;
+    padding: 25px 15px;
+    margin: 20px 0;
+    border-bottom: 2px dashed #d1d5db;
+}
+
+.receipt-shop-header h2 {
+    color: #172b4d;
+    margin: 0 0 8px;
+    font-size: 24px;
+}
+
+.receipt-shop-header p {
+    color: #6b7280;
+    margin: 0;
+}
+
+/* PRINT SETTINGS */
+@media print {
+
+    @page {
+        margin: 12mm;
+    }
+
+    body * {
+        visibility: hidden !important;
+    }
+
+    .sale-details-panel,
+    .sale-details-panel * {
+        visibility: visible !important;
+    }
+
+    .sale-details-panel {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        margin: 0;
+        padding: 0;
+        border: none;
+        box-shadow: none;
+        background: #fff;
+    }
+
+    .no-print {
+        display: none !important;
+    }
+
+    .sale-details-panel .table-responsive {
+        overflow: visible;
+    }
+
+    .sale-details-panel table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .sale-details-panel th,
+    .sale-details-panel td {
+        padding: 10px 8px;
+        border-bottom: 1px solid #ddd;
+        color: #000;
+    }
+
+    .sale-details-panel th {
+        background: #f3f4f6 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+
+    .sale-details-total strong {
+        color: #000;
+    }
+
+    .sale-details-panel {
+        break-inside: avoid;
+    }
+}
