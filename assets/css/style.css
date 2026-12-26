@@ -1036,3 +1036,83 @@ body {
         break-inside: avoid;
     }
 }
+
+
+/* ==============================
+   EXPENSE MANAGEMENT
+================================= */
+
+.expense-summary-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    margin-bottom: 25px;
+}
+
+.expense-summary-card {
+    padding: 22px;
+}
+
+.expense-summary-card p {
+    color: #6b7280;
+    margin-bottom: 12px;
+    font-size: 14px;
+}
+
+.expense-summary-card h3 {
+    color: #172b4d;
+    font-size: 24px;
+    margin: 0;
+}
+
+.expense-form-panel,
+.expense-history-panel {
+    padding: 20px;
+    margin-bottom: 25px;
+}
+
+.expense-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    margin-bottom: 20px;
+}
+
+.expense-form-grid .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.expense-form-grid label {
+    font-weight: 600;
+    color: #374151;
+    font-size: 14px;
+}
+
+.expense-form-grid input,
+.expense-form-grid select {
+    width: 100%;
+    padding: 11px 12px;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    font-size: 14px;
+    background: #fff;
+}
+
+.expense-form-grid input:focus,
+.expense-form-grid select:focus {
+    outline: none;
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+@media (max-width: 768px) {
+    .expense-summary-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .expense-form-grid {
+        grid-template-columns: 1fr;
+    }
+}
