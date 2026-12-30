@@ -37,6 +37,11 @@
             "icon" => "▥"
         ],
 
+        "reconciliation" => [
+            "label" => "Cash Reconciliation",
+            "icon" => "💵"
+        ],
+
         "settings" => [
             "label" => "Settings",
             "icon" => "⚙"

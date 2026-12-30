@@ -12,6 +12,7 @@
         "expenses" => "Expenses",
         "withdrawals" => "Withdrawals",
         "reports" => "Reports",
+        "reconciliation" => "Cash Reconciliation",
         "settings" => "Settings"
     ];
 
