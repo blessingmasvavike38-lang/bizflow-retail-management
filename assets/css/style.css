@@ -1232,3 +1232,28 @@ body {
         color: black !important;
     }
 }
+
+/* Dashboard Quick Actions */
+
+.quick-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 15px;
+}
+
+.quick-action-btn {
+    display: inline-block;
+    padding: 12px 18px;
+    background-color: #2563EB;
+    color: #ffffff;
+    text-decoration: none;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 600;
+    transition: background-color 0.2s ease;
+}
+
+.quick-action-btn:hover {
+    background-color: #1D4ED8;
+}
