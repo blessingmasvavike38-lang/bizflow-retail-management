@@ -72,6 +72,42 @@
                 Account information successfully updated!
             </p>
 
+        <?php elseif ($_GET["status"] === "password_updated"): ?>
+
+            <p style="color: #16A34A; font-weight: bold;">
+                Password successfully updated!
+            </p>
+
+        <?php elseif ($_GET["status"] === "password_empty"): ?>
+
+            <p style="color: #DC2626;">
+                Please complete all password fields.
+            </p>
+
+        <?php elseif ($_GET["status"] === "password_short"): ?>
+
+            <p style="color: #DC2626;">
+                Your new password must contain at least 8 characters.
+            </p>
+
+        <?php elseif ($_GET["status"] === "password_mismatch"): ?>
+
+            <p style="color: #DC2626;">
+                Your new passwords do not match.
+            </p>
+
+        <?php elseif ($_GET["status"] === "wrong_password"): ?>
+
+            <p style="color: #DC2626;">
+                Your current password is incorrect.
+            </p>
+
+        <?php elseif ($_GET["status"] === "password_error"): ?>
+
+            <p style="color: #DC2626;">
+                Unable to update your password. Please try again.
+            </p>
+
         <?php endif; ?>
 
     </div>
@@ -248,6 +284,68 @@
 
         <button type="submit" class="btn-primary">
             Update Shop Information
+        </button>
+
+    </form>
+
+</div>
+
+
+<div class="content-panel">
+
+    <h3 class="panel-heading">Change Password</h3>
+
+    <form method="POST" action="actions/change_password.php">
+
+        <input
+            type="hidden"
+            name="csrf_token"
+            value="<?= htmlspecialchars($csrfToken) ?>"
+        >
+
+        <div class="form-group">
+
+            <label for="current_password">Current Password</label>
+
+            <input
+                type="password"
+                id="current_password"
+                name="current_password"
+                required
+            >
+
+        </div>
+
+        <div class="form-group">
+
+            <label for="new_password">New Password</label>
+
+            <input
+                type="password"
+                id="new_password"
+                name="new_password"
+                minlength="8"
+                required
+            >
+
+        </div>
+
+        <div class="form-group">
+
+            <label for="confirm_password">Confirm New Password</label>
+
+            <input
+                type="password"
+                id="confirm_password"
+                name="confirm_password"
+                minlength="8"
+                required
+            >
+
+        </div>
+
+        <button type="submit" class="btn-primary">
+            Change Password
         </button>
 
     </form>
